@@ -450,9 +450,9 @@ export default function Generator({
     >
       {/* 3-Column Generator Frame matching reference */}
       <div className="overflow-hidden rounded-[16px] border border-[#E2E8F0] bg-white shadow-[0_20px_50px_rgba(15,23,42,0.08)]">
-        <div className="grid lg:grid-cols-12">
+        <div className="grid min-w-0 lg:grid-cols-12">
           {/* Column 1: Destination / QR Type Selector Tiles */}
-          <div className="border-b border-[#E2E8F0] bg-[#FAFBFD] p-4 sm:p-5 lg:col-span-3 lg:border-b-0 lg:border-r">
+          <div className="min-w-0 border-b border-[#E2E8F0] bg-[#FAFBFD] p-4 sm:p-5 lg:col-span-3 lg:border-b-0 lg:border-r">
             <h2 className="text-[14px] font-bold text-[#1E293B]">
               Destination
             </h2>
@@ -492,7 +492,7 @@ export default function Generator({
           </div>
 
           {/* Column 2: Active Input Form + Live Preview + Downloads */}
-          <div className="flex flex-col p-4 sm:p-6 lg:col-span-5">
+          <div className="flex min-w-0 flex-col p-4 sm:p-6 lg:col-span-5">
             {/* Active Type Input */}
             <div>
               {activeType === "url" && (
@@ -782,7 +782,7 @@ export default function Generator({
                   <h3 className="text-[15px] font-bold text-[#1E293B]">
                     Contact card (vCard 3.0)
                   </h3>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <input
                       type="text"
                       value={fields.vcardFirstName}
@@ -1202,7 +1202,7 @@ export default function Generator({
           </div>
 
           {/* Column 3: Visual Pattern, Color Swatches & Logo/Frame Controls */}
-          <div className="border-t border-[#E2E8F0] bg-[#FAFBFD] p-4 sm:p-5 lg:col-span-4 lg:border-l lg:border-t-0">
+          <div className="min-w-0 border-t border-[#E2E8F0] bg-[#FAFBFD] p-4 sm:p-5 lg:col-span-4 lg:border-l lg:border-t-0">
             <DesignControls design={design} onChange={setDesign} />
           </div>
         </div>
