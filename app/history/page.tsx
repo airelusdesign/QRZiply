@@ -28,6 +28,8 @@ export default function HistoryPage() {
   const [tab, setTab] = useState<"history" | "designs">("history");
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [designs, setDesigns] = useState<SavedDesignEntry[]>([]);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [clearToast, setClearToast] = useState<string | null>(null);
 
   useEffect(() => {
     setHistory(getHistory());
@@ -84,22 +86,16 @@ export default function HistoryPage() {
   };
 
   const handleClearAll = () => {
-    if (
-      !window.confirm(
-        tab === "history"
-          ? "Clear all history entries on this device? This cannot be undone."
-          : "Clear all saved designs on this device? This cannot be undone."
-      )
-    ) {
-      return;
-    }
     if (tab === "history") {
       clearHistory();
       setHistory([]);
+      setClearToast("All history entries cleared from this device.");
     } else {
       clearSavedDesigns();
       setDesigns([]);
+      setClearToast("All saved designs cleared from this device.");
     }
+    setConfirmClear(false);
   };
 
   return (
@@ -218,14 +214,40 @@ export default function HistoryPage() {
                 </article>
               ))}
             </div>
-            <div className="mt-8 flex justify-end">
-              <button
-                type="button"
-                onClick={handleClearAll}
-                className="rounded-[10px] border border-[#DC2626] px-4 py-2 text-[14px] font-semibold text-[#DC2626] hover:bg-[#FEF2F2]"
-              >
-                Clear all history
-              </button>
+            <div className="mt-8 flex flex-wrap items-center justify-end gap-3">
+              {confirmClear ? (
+                <div
+                  role="alertdialog"
+                  aria-label="Confirm clear all history"
+                  className="flex flex-wrap items-center gap-3 rounded-[10px] border border-[#DC2626]/40 bg-[#FEF2F2] px-4 py-2.5"
+                >
+                  <span className="text-[14px] font-medium text-[#991B1B]">
+                    Clear all {history.length} history entries on this device?
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmClear(false)}
+                    className="rounded-[8px] border border-[#E2E8F0] bg-white px-3 py-1.5 text-[13px] font-semibold text-[#1E293B]"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleClearAll}
+                    className="rounded-[8px] bg-[#DC2626] px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-[#B91C1C]"
+                  >
+                    Yes, clear all
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmClear(true)}
+                  className="rounded-[10px] border border-[#DC2626] px-4 py-2 text-[14px] font-semibold text-[#DC2626] hover:bg-[#FEF2F2]"
+                >
+                  Clear all history
+                </button>
+              )}
             </div>
           </>
         )
@@ -286,14 +308,40 @@ export default function HistoryPage() {
               </article>
             ))}
           </div>
-          <div className="mt-8 flex justify-end">
-            <button
-              type="button"
-              onClick={handleClearAll}
-              className="rounded-[10px] border border-[#DC2626] px-4 py-2 text-[14px] font-semibold text-[#DC2626] hover:bg-[#FEF2F2]"
-            >
-              Clear all saved designs
-            </button>
+          <div className="mt-8 flex flex-wrap items-center justify-end gap-3">
+            {confirmClear ? (
+              <div
+                role="alertdialog"
+                aria-label="Confirm clear all saved designs"
+                className="flex flex-wrap items-center gap-3 rounded-[10px] border border-[#DC2626]/40 bg-[#FEF2F2] px-4 py-2.5"
+              >
+                <span className="text-[14px] font-medium text-[#991B1B]">
+                  Clear all {designs.length} saved designs on this device?
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setConfirmClear(false)}
+                  className="rounded-[8px] border border-[#E2E8F0] bg-white px-3 py-1.5 text-[13px] font-semibold text-[#1E293B]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleClearAll}
+                  className="rounded-[8px] bg-[#DC2626] px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-[#B91C1C]"
+                >
+                  Yes, clear all
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmClear(true)}
+                className="rounded-[10px] border border-[#DC2626] px-4 py-2 text-[14px] font-semibold text-[#DC2626] hover:bg-[#FEF2F2]"
+              >
+                Clear all saved designs
+              </button>
+            )}
           </div>
         </>
       )}
