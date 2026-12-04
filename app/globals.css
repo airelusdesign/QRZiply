@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #1e293b;
+  --panel: #f8fafc;
+  --border: #e2e8f0;
+  --muted: #64748b;
+  --primary: #192133;
+  --primary-fill: #192133;
+  --primary-hover: #0f172a;
+  --accent-cyan: #06b6d4;
+  --success: #16a34a;
+  --warning: #d97706;
+  --error: #dc2626;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Focus rings for WCAG 2.1 AA */
+:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+
+/* Clean print stylesheet for FR-19 */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Drifting clouds & subtle interactive micro-animations */
+@keyframes cloudDrift {
+  0% {
+    transform: translate3d(-6%, 0%, 0) scale(1.16);
+  }
+  50% {
+    transform: translate3d(6%, -1.5%, 0) scale(1.2);
+  }
+  100% {
+    transform: translate3d(-6%, 0%, 0) scale(1.16);
+  }
+}
+
+@keyframes cloudBandScroll {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes fadeUpIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-cloud-drift {
+  animation: cloudDrift 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-cloud-band {
+  animation: cloudBandScroll 28s linear infinite;
+  will-change: transform;
+}
+
+.animate-cloud-band-slow {
+  animation: cloudBandScroll 42s linear infinite reverse;
+  will-change: transform;
+}
+
+.animate-fade-up {
+  animation: fadeUpIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
