@@ -210,8 +210,8 @@ function computeLayout(totalSize: number, design: QRDesign): LayoutMetrics {
       outerPad: 0,
     };
   }
-  const outerPad = Math.round(totalSize * 0.04);
-  const bannerHeight = Math.round(totalSize * 0.14);
+  const outerPad = Math.round(totalSize * 0.03);
+  const bannerHeight = Math.round(totalSize * 0.13);
   const qrAreaSize = totalSize - outerPad * 2 - bannerHeight;
   const qrOffsetX = Math.round((totalSize - qrAreaSize) / 2);
   const isTop = design.frameStyle === "top-banner";

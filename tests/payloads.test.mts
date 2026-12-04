@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildPayload } from "../lib/payloads.ts";
-import { DEFAULT_FIELDS } from "../lib/presets.ts";
+import { DEFAULT_DESIGN, DEFAULT_FIELDS, QR_TEMPLATES } from "../lib/presets.ts";
+import { getDesignContrastRatio } from "../lib/qr-render.ts";
 import type { QRFields } from "../lib/types.ts";
 
 function withFields(overrides: Partial<QRFields>): QRFields {
@@ -172,4 +173,15 @@ test("FR-09 Event: UTC basic format and all-day mode", () => {
     })
   );
   assert.equal(badOrder.valid, false);
+});
+
+test("BUG 2: All 12 QR_TEMPLATES maintain >= 3.0:1 contrast ratio", () => {
+  for (const tpl of QR_TEMPLATES) {
+    const merged = { ...DEFAULT_DESIGN, ...tpl.design };
+    const ratio = getDesignContrastRatio(merged);
+    assert.ok(
+      ratio >= 3.0,
+      `Template "${tpl.name}" has low contrast ${ratio.toFixed(2)}:1 (< 3.0:1)`
+    );
+  }
 });

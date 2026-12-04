@@ -19,7 +19,7 @@ export default function ThreeStepTimeline({
       <Reveal>
         <div className="text-center">
           <HeadingTag className="text-[28px] font-bold leading-tight tracking-tight text-[#192133] sm:text-[36px]">
-            How to create a free QR Code in.
+            How to create a free QR Code in
             <span className="mt-0.5 block font-serif italic font-normal text-[#192133]">
               03 simple steps.
             </span>

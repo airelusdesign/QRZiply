@@ -59,7 +59,7 @@ import DesignControls from "./DesignControls";
 
 interface GeneratorProps {
   initialType?: QRType;
-  externalDesign?: QRDesign | null;
+  externalTemplatePatch?: Partial<QRDesign> | null;
   onExternalDesignApplied?: () => void;
 }
 
@@ -88,7 +88,7 @@ const COUNTRY_CODES = [
 
 export default function Generator({
   initialType = "url",
-  externalDesign,
+  externalTemplatePatch,
   onExternalDesignApplied,
 }: GeneratorProps) {
   const [activeType, setActiveType] = useState<QRType>(initialType);
@@ -144,11 +144,14 @@ export default function Generator({
   }, []);
 
   useEffect(() => {
-    if (externalDesign) {
-      setDesign(externalDesign);
+    if (externalTemplatePatch) {
+      setDesign((prev) => ({
+        ...prev,
+        ...externalTemplatePatch,
+      }));
       onExternalDesignApplied?.();
     }
-  }, [externalDesign, onExternalDesignApplied]);
+  }, [externalTemplatePatch, onExternalDesignApplied]);
 
   const effectiveEc = getEffectiveEc(design);
   const payloadResult = useMemo(
@@ -198,8 +201,15 @@ export default function Generator({
           return;
         }
 
+        // FR-18 self-test verifies the QR pattern itself (without decorative outer frame)
         const testCanvas = document.createElement("canvas");
-        await renderQrToCanvas(testCanvas, matrix, design, 512, true);
+        await renderQrToCanvas(
+          testCanvas,
+          matrix,
+          { ...design, frameStyle: "none" },
+          512,
+          true
+        );
         const testRes = verifyQrCanvas(testCanvas, targetPayload);
         if (testRes.passed) {
           setScanStatus({
@@ -410,6 +420,7 @@ export default function Generator({
   const textRatio = textMaxBytes > 0 ? textBytes / textMaxBytes : 0;
 
   return (
+    <>
     <section
       id="generator"
       aria-label="QR Code Generator"
@@ -937,6 +948,8 @@ export default function Generator({
                   <div className="grid grid-cols-2 gap-2">
                     <input
                       type="date"
+                      min="1900-01-01"
+                      max="2100-12-31"
                       value={fields.eventStartDate}
                       onChange={(e) => {
                         updateField("eventStartDate", e.target.value);
@@ -956,6 +969,8 @@ export default function Generator({
                     )}
                     <input
                       type="date"
+                      min="1900-01-01"
+                      max="2100-12-31"
                       value={fields.eventEndDate}
                       onChange={(e) => updateField("eventEndDate", e.target.value)}
                       aria-label="End date"
@@ -1057,7 +1072,7 @@ export default function Generator({
                   type="button"
                   disabled={!canDownload}
                   onClick={handleDownloadPng}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-[10px] bg-[#192133] px-3.5 py-2.5 text-[14px] font-semibold text-white transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#0F172A] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-[10px] bg-[#4338CA] px-3.5 py-2.5 text-[14px] font-semibold text-white transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#3730A3] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0"
                 >
                   <Download className="h-4 w-4" />
                   Download PNG
@@ -1066,7 +1081,7 @@ export default function Generator({
                   type="button"
                   disabled={!canDownload}
                   onClick={handleDownloadSvg}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-[#192133] bg-white px-3.5 py-2.5 text-[14px] font-semibold text-[#192133] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#F1F5F9] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-[#4338CA] bg-white px-3.5 py-2.5 text-[14px] font-semibold text-[#4338CA] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#EEF2FF] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0"
                 >
                   <Download className="h-4 w-4" />
                   Download SVG
@@ -1173,7 +1188,7 @@ export default function Generator({
           type="button"
           disabled={!canDownload}
           onClick={handleDownloadPng}
-          className="flex-1 rounded-[10px] bg-[#192133] py-2.5 text-[14px] font-semibold text-white disabled:opacity-45"
+          className="flex-1 rounded-[10px] bg-[#4338CA] py-2.5 text-[14px] font-semibold text-white disabled:opacity-45"
         >
           Download PNG
         </button>
@@ -1181,11 +1196,12 @@ export default function Generator({
           type="button"
           disabled={!canDownload}
           onClick={handleDownloadSvg}
-          className="flex-1 rounded-[10px] border border-[#192133] bg-white py-2.5 text-[14px] font-semibold text-[#192133] disabled:opacity-45"
+          className="flex-1 rounded-[10px] border border-[#4338CA] bg-white py-2.5 text-[14px] font-semibold text-[#4338CA] disabled:opacity-45"
         >
           Download SVG
         </button>
       </div>
+    </section>
 
       {/* Phone Scan Modal (FR-18) */}
       {phoneModalOpen && (
@@ -1293,6 +1309,9 @@ export default function Generator({
                   {printCaption}
                 </p>
               )}
+              <p className="mt-1 text-center text-[12px] text-[#64748B]">
+                Print size: {printSizeCm} cm &times; {printSizeCm} cm
+              </p>
             </div>
 
             <div className="no-print mt-5 flex justify-end gap-2">
@@ -1306,7 +1325,7 @@ export default function Generator({
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-2 rounded-[10px] bg-[#192133] px-4 py-2 text-[14px] font-semibold text-white"
+                className="inline-flex items-center gap-2 rounded-[10px] bg-[#4338CA] px-4 py-2 text-[14px] font-semibold text-white"
               >
                 <Printer className="h-4 w-4" />
                 Print now ({printSizeCm} cm)
@@ -1315,6 +1334,6 @@ export default function Generator({
           </div>
         </div>
       )}
-    </section>
+    </>
   );
 }

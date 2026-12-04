@@ -46,7 +46,7 @@ interface DesignControlsProps {
 const COLOR_SWATCHES = [
   { name: "Black", hex: "#000000" },
   { name: "Slate", hex: "#475569" },
-  { name: "Indigo", hex: "#192133" },
+  { name: "Indigo", hex: "#4F46E5" },
   { name: "Blue", hex: "#1D4ED8" },
   { name: "Cyan", hex: "#0891B2" },
   { name: "Emerald", hex: "#15803D" },
@@ -81,6 +81,7 @@ export default function DesignControls({
   const [logoLoading, setLogoLoading] = useState(false);
   const [logoError, setLogoError] = useState<string | null>(null);
   const [selectedJob, setSelectedJob] = useState("");
+  const [logoNotice, setLogoNotice] = useState<string | null>(null);
 
   const contrast = getDesignContrastRatio(design);
   const lowContrast = contrast < 3.0;
@@ -98,6 +99,10 @@ export default function DesignControls({
     setLogoLoading(true);
     try {
       const dataUrl = await processLogoFile(file);
+      const prevEc = design.errorCorrection;
+      if (prevEc !== "H") {
+        setLogoNotice(`Error Correction ${prevEc} → H raised because a centre logo is active.`);
+      }
       update({
         logoDataUrl: dataUrl,
         logoBuiltInId: null,
@@ -516,13 +521,21 @@ export default function DesignControls({
                   <button
                     key={id}
                     type="button"
-                    onClick={() =>
+                    onClick={() => {
+                      const nextId = selected ? null : id;
+                      if (nextId && design.errorCorrection !== "H") {
+                        setLogoNotice(
+                          `Error Correction ${design.errorCorrection} → H raised because a centre logo is active.`
+                        );
+                      } else if (!nextId) {
+                        setLogoNotice(null);
+                      }
                       update({
-                        logoBuiltInId: selected ? null : id,
+                        logoBuiltInId: nextId,
                         logoDataUrl: null,
-                        errorCorrection: "H",
-                      })
-                    }
+                        errorCorrection: nextId ? "H" : design.errorCorrection,
+                      });
+                    }}
                     title={label}
                     aria-label={`Use ${label} icon`}
                     className={`flex h-10 items-center justify-center rounded-[8px] border ${
@@ -543,8 +556,8 @@ export default function DesignControls({
 
             {logoActive && (
               <div className="mt-3 space-y-2 rounded-[10px] border border-[#E2E8F0] bg-white p-3">
-                <p className="text-[12px] text-[#192133]">
-                  Error correction set to <strong>H (30%)</strong> so the code stays scannable.
+                <p className="text-[12px] text-[#4338CA]">
+                  {logoNotice || "Error correction set to H (30%) so the code stays scannable with a logo."}
                 </p>
                 <label className="block text-[12px] font-semibold text-[#1E293B]">
                   Logo size ({Math.round(design.logoSizeRatio * 100)}%)

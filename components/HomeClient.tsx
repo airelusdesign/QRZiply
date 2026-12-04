@@ -35,7 +35,7 @@ import Generator from "@/components/Generator";
 import AdSlot from "@/components/AdSlot";
 import Reveal from "@/components/Reveal";
 import ThreeStepTimeline from "@/components/ThreeStepTimeline";
-import { DEFAULT_DESIGN, QR_TEMPLATES } from "@/lib/presets";
+import { QR_TEMPLATES } from "@/lib/presets";
 import { ALL_FAQS, TYPE_PAGES } from "@/lib/seo-content";
 import type { QRDesign, QRType } from "@/lib/types";
 
@@ -108,7 +108,7 @@ const PERSONAS = [
 
 export default function HomeClient() {
   const [selectedTemplateDesign, setSelectedTemplateDesign] =
-    useState<QRDesign | null>(null);
+    useState<Partial<QRDesign> | null>(null);
   const [openIntroIndex, setOpenIntroIndex] = useState<number>(0);
 
   const previewFaqs = ALL_FAQS.slice(0, 6);
@@ -179,7 +179,7 @@ export default function HomeClient() {
         <div className="relative mt-7">
           <Generator
             initialType="url"
-            externalDesign={selectedTemplateDesign}
+            externalTemplatePatch={selectedTemplateDesign}
             onExternalDesignApplied={() => setSelectedTemplateDesign(null)}
           />
         </div>
@@ -748,10 +748,7 @@ export default function HomeClient() {
                 key={tpl.id}
                 type="button"
                 onClick={() => {
-                  setSelectedTemplateDesign({
-                    ...DEFAULT_DESIGN,
-                    ...tpl.design,
-                  });
+                  setSelectedTemplateDesign(tpl.design);
                   document
                     .getElementById("generator")
                     ?.scrollIntoView({ behavior: "smooth" });

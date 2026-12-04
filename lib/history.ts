@@ -56,12 +56,28 @@ export function addHistoryEntry(entry: Omit<HistoryEntry, "id" | "createdAt">): 
 } {
   if (typeof window === "undefined") return { trimmed: false };
   const existing = getHistory();
+  const fieldsSig = JSON.stringify(entry.fields);
+  const designSig = JSON.stringify({
+    ...entry.design,
+    exportSize: undefined,
+  });
+
+  // Deduplicate: if the same code (type + fields + design) already exists, update its timestamp and move to top
+  const deduped = existing.filter(
+    (item) =>
+      !(
+        item.type === entry.type &&
+        JSON.stringify(item.fields) === fieldsSig &&
+        JSON.stringify({ ...item.design, exportSize: undefined }) === designSig
+      )
+  );
+
   const newEntry: HistoryEntry = {
     ...entry,
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     createdAt: new Date().toISOString(),
   };
-  const updated = [newEntry, ...existing].slice(0, MAX_HISTORY_ENTRIES);
+  const updated = [newEntry, ...deduped].slice(0, MAX_HISTORY_ENTRIES);
   const designs = getSavedDesigns();
   const capped = enforceStorageCap(updated, designs);
   try {
