@@ -445,14 +445,13 @@ export async function renderQrToCanvas(
         ctx.arc(mcx, mcy, cell * 0.42, 0, Math.PI * 2);
         ctx.fill();
       } else if (design.moduleShape === "rounded") {
-        const inset = cell * 0.04;
         drawRoundedRectPath(
           ctx,
-          mx + inset,
-          my + inset,
-          cell - inset * 2,
-          cell - inset * 2,
-          cell * 0.32
+          mx,
+          my,
+          cell + 0.25,
+          cell + 0.25,
+          cell * 0.26
         );
         ctx.fill();
       } else if (design.moduleShape === "diamond") {

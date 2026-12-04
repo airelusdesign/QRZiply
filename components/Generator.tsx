@@ -364,7 +364,7 @@ export default function Generator({
   };
 
   const handleShare = async () => {
-    if (!canDownload || !canShareFile) return;
+    if (!canDownload) return;
     const matrix = createQrMatrix(payloadResult.payload, effectiveEc);
     const outCanvas = document.createElement("canvas");
     await renderQrToCanvas(outCanvas, matrix, design, 1024);
@@ -375,11 +375,33 @@ export default function Generator({
         `${slugifyFilename(activeType, payloadResult.label)}.png`,
         { type: "image/png" }
       );
-      try {
-        await navigator.share({ title: "QRZiply QR Code", files: [file] });
-      } catch {
-        // cancelled
+      if (canShareFile && typeof navigator.share === "function") {
+        try {
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: "QRZiply QR Code", files: [file] });
+            return;
+          }
+          await navigator.share({
+            title: "QRZiply QR Code",
+            text: payloadResult.payload,
+          });
+          return;
+        } catch {
+          return;
+        }
       }
+      if (canCopyImage) {
+        try {
+          await navigator.clipboard.write([
+            new ClipboardItem({ "image/png": blob }),
+          ]);
+          setToast("QR image copied — paste into WhatsApp, Email, or Messenger to share.");
+          return;
+        } catch {
+          // fallback below
+        }
+      }
+      handleDownloadPng();
     }, "image/png");
   };
 
@@ -952,8 +974,14 @@ export default function Generator({
                       max="2100-12-31"
                       value={fields.eventStartDate}
                       onChange={(e) => {
-                        updateField("eventStartDate", e.target.value);
-                        if (!fields.eventEndDate) updateField("eventEndDate", e.target.value);
+                        const val = e.target.value;
+                        updateField("eventStartDate", val);
+                        if (
+                          /^(19|20)\d{2}-\d{2}-\d{2}$/.test(val) &&
+                          (!fields.eventEndDate || fields.eventEndDate < val)
+                        ) {
+                          updateField("eventEndDate", val);
+                        }
                       }}
                       aria-label="Start date"
                       className="rounded-[8px] border border-[#CBD5E1] px-2 py-1.5 text-[12px]"
@@ -1135,17 +1163,15 @@ export default function Generator({
                     <Printer className="h-3.5 w-3.5" />
                     Print
                   </button>
-                  {canShareFile && (
-                    <button
-                      type="button"
-                      disabled={!canDownload}
-                      onClick={handleShare}
-                      className="inline-flex items-center gap-1 font-semibold text-[#1E293B] hover:text-[#192133] disabled:opacity-40"
-                    >
-                      <Share2 className="h-3.5 w-3.5" />
-                      Share
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    disabled={!canDownload}
+                    onClick={handleShare}
+                    className="inline-flex items-center gap-1 font-semibold text-[#1E293B] hover:text-[#4F46E5] disabled:opacity-40"
+                  >
+                    <Share2 className="h-3.5 w-3.5" />
+                    Share
+                  </button>
                 </div>
                 <button
                   type="button"
