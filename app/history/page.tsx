@@ -115,10 +115,13 @@ export default function HistoryPage() {
       <div className="mt-6 flex gap-2 border-b border-[#E2E8F0] pb-3">
         <button
           type="button"
-          onClick={() => setTab("history")}
+          onClick={() => {
+            setTab("history");
+            setConfirmClear(false);
+          }}
           className={`rounded-[10px] px-4 py-2 text-[14px] font-semibold ${
             tab === "history"
-              ? "bg-[#192133] text-white"
+              ? "bg-[#4338CA] text-white"
               : "bg-[#F8FAFC] text-[#1E293B]"
           }`}
         >
@@ -126,16 +129,28 @@ export default function HistoryPage() {
         </button>
         <button
           type="button"
-          onClick={() => setTab("designs")}
+          onClick={() => {
+            setTab("designs");
+            setConfirmClear(false);
+          }}
           className={`rounded-[10px] px-4 py-2 text-[14px] font-semibold ${
             tab === "designs"
-              ? "bg-[#192133] text-white"
+              ? "bg-[#4338CA] text-white"
               : "bg-[#F8FAFC] text-[#1E293B]"
           }`}
         >
           Saved designs ({designs.length})
         </button>
       </div>
+
+      {clearToast && (
+        <div
+          role="status"
+          className="mt-4 rounded-[10px] border border-[#16A34A]/30 bg-[#F0FDF4] px-4 py-2.5 text-[14px] font-medium text-[#166534]"
+        >
+          {clearToast}
+        </div>
+      )}
 
       {tab === "history" ? (
         history.length === 0 ? (
